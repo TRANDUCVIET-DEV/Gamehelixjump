@@ -217,6 +217,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   anim: {fileID: 0}
   dependObjects: []
+  _bgImage: {fileID: 21300000, guid: 810bb7ba36cbfeb4891b59cf7351d9fe, type: 3}
+  _totalScoreBoxImage: {fileID: 21300000, guid: 0e2aa1cc0a2a5e447807f8365a8bddec,
+    type: 3}
+  _diamondBadgeImage: {fileID: 21300000, guid: 2c4ca6e2ca7aa6d47a05f248e9a93b40, type: 3}
+  _bannerWorldImage: {fileID: 21300000, guid: 86f43d84622e47c418e25daad89edaf6, type: 3}
+  _youRowBgImage: {fileID: 21300000, guid: f9942a0ca5c65b347b68a8a162424d7e, type: 3}
+  _rewardImage: {fileID: 21300000, guid: d488a8fbcf8aba547a7d00fee0088316, type: 3}
   _startLvlTxt: {fileID: 1024229003}
   _endLvlTxt: {fileID: 1345459186}
   _progressSlider: {fileID: 1325790703}
@@ -1692,6 +1699,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   anim: {fileID: 403386189}
   dependObjects: []
+  _bgImage: {fileID: 21300000, guid: 810bb7ba36cbfeb4891b59cf7351d9fe, type: 3}
+  _totalScoreBoxImage: {fileID: 21300000, guid: 0e2aa1cc0a2a5e447807f8365a8bddec,
+    type: 3}
+  _diamondBadgeImage: {fileID: 21300000, guid: 2c4ca6e2ca7aa6d47a05f248e9a93b40, type: 3}
+  _bannerWorldImage: {fileID: 21300000, guid: 86f43d84622e47c418e25daad89edaf6, type: 3}
+  _youRowBgImage: {fileID: 21300000, guid: f9942a0ca5c65b347b68a8a162424d7e, type: 3}
+  _rewardImage: {fileID: 21300000, guid: d488a8fbcf8aba547a7d00fee0088316, type: 3}
   _text: {fileID: 1244839140}
 --- !u!95 &403386189
 Animator:

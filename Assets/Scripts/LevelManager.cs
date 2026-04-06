@@ -227,6 +227,9 @@ public partial class LevelManager : MonoBehaviour
         if (won)
         {
             GameManager.CurrentLevel = Level + 1;
+            if (GameManager.CurrentLevel > GameManager.HighestUnlockedLevel) {
+                GameManager.HighestUnlockedLevel = GameManager.CurrentLevel;
+            }
         }
 
         LevelOver?.Invoke(won);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -8,8 +9,6 @@ public class MayDeLevel : MonoBehaviour
     public GameObject levelPrefab;
     public int tongSoLevel = 100;
 
-    // Đã đổi mặc định về 1 cho bạn dễ ghép game thực tế
-    public int levelDangChoi = 1;
     public float khoangCachY = 800f;
     public float doNgoanNgoeo = 180f;
 
@@ -23,11 +22,9 @@ public class MayDeLevel : MonoBehaviour
 
     [Header("--- 4. Nút bấm thông minh ---")]
     public GameObject nutPlay;
-    // BẠN CÓ THỂ ĐỔI SỐ NÀY TRONG INSPECTOR (Ví dụ: 3 tức là cách 3 level sẽ cất nút Play)
     public float lechDeAnPlay = 3f;
 
     public GameObject nutQuayVe;
-    // BẠN CÓ THỂ ĐỔI SỐ NÀY TRONG INSPECTOR (Ví dụ: 6 tức là cách 6 level sẽ hiện mũi tên)
     public float lechDeHienMuiTen = 6f;
     public RectTransform muiTenIcon;
 
@@ -37,16 +34,15 @@ public class MayDeLevel : MonoBehaviour
 
     private GameObject cucHienTai;
     private RectTransform contentRect;
+    private List<GameObject> cacCucLevel = new List<GameObject>();
 
     void Start()
     {
         if (levelPrefab == null) return;
 
-        // Đồng bộ tiến trình thực tế từ GameManager
-        levelDangChoi = GameManager.CurrentLevel;
-
-        // Cầu chì an toàn: Lỡ bạn gõ nhầm số âm hoặc quá 100 thì nó tự sửa
-        levelDangChoi = Mathf.Clamp(levelDangChoi, 1, tongSoLevel);
+        // An toàn, tránh lỗi level < 1
+        GameManager.CurrentLevel = Mathf.Clamp(GameManager.CurrentLevel, 1, tongSoLevel);
+        GameManager.HighestUnlockedLevel = Mathf.Clamp(GameManager.HighestUnlockedLevel, 1, tongSoLevel);
 
         contentRect = GetComponent<RectTransform>();
         contentRect.sizeDelta = new Vector2(contentRect.sizeDelta.x, (tongSoLevel + 1) * khoangCachY);
@@ -55,6 +51,7 @@ public class MayDeLevel : MonoBehaviour
         {
             GameObject cucMoi = Instantiate(levelPrefab, transform);
             cucMoi.name = "Level_" + i;
+            cacCucLevel.Add(cucMoi);
 
             RectTransform rt = cucMoi.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0f);
@@ -62,11 +59,57 @@ public class MayDeLevel : MonoBehaviour
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(Mathf.Sin(i * 0.8f) * doNgoanNgoeo, i * khoangCachY);
 
-            if (i == levelDangChoi) cucHienTai = cucMoi;
+            // Thêm nút bấm cho từng cục Level (Để chọn)
+            Button btnCuc = cucMoi.GetComponent<Button>();
+            if (btnCuc == null) btnCuc = cucMoi.AddComponent<Button>();
 
-            TextMeshProUGUI chuSo = cucMoi.GetComponentInChildren<TextMeshProUGUI>();
-            Image hinhAnh = cucMoi.GetComponent<Image>();
-            Transform oKhoaTransform = cucMoi.transform.Find("O_Khoa");
+            int targetLevel = i;
+            btnCuc.onClick.AddListener(() => {
+                if (targetLevel <= GameManager.HighestUnlockedLevel)
+                {
+                    // Nếu đã mở khóa -> Đặt làm màn đang chơi và Cập nhật hình ảnh!
+                    GameManager.CurrentLevel = targetLevel;
+                    UpdateVisuals();
+                    FocusToCurrentLevel(false); // Zoom tới nhẹ nhàng
+                }
+            });
+        }
+
+        // Cập nhật giao diện toàn bộ (Mở khóa / Chưa Mở khóa / Đã Chọn)
+        UpdateVisuals();
+        
+        // Focus thẳng vào màn đang chơi lúc vừa mở
+        FocusToCurrentLevel(true);
+
+        // Gắn chức năng Load Game cho nút Play
+        if (nutPlay != null)
+        {
+            Button playBtn = nutPlay.GetComponent<Button>();
+            if (playBtn != null)
+            {
+                // Khi bấm nút Play to giữa màn hình, tải màn Hiện Tại
+                playBtn.onClick.RemoveAllListeners();
+                playBtn.onClick.AddListener(() => {
+                    GameManager.LoadGame(new LevelStartData() { GameType = GameType.New, StartScore = 0 });
+                });
+            }
+        }
+    }
+
+    private void UpdateVisuals()
+    {
+        int maxLvl = GameManager.HighestUnlockedLevel;
+        int curLvl = GameManager.CurrentLevel;
+
+        for (int i = 1; i <= tongSoLevel; i++)
+        {
+            GameObject cuc = cacCucLevel[i - 1];
+            
+            if (i == curLvl) cucHienTai = cuc;
+
+            TextMeshProUGUI chuSo = cuc.GetComponentInChildren<TextMeshProUGUI>();
+            Image hinhAnh = cuc.GetComponent<Image>();
+            Transform oKhoaTransform = cuc.transform.Find("O_Khoa");
             GameObject oKhoa = (oKhoaTransform != null) ? oKhoaTransform.gameObject : null;
 
             if (chuSo != null) chuSo.text = i.ToString();
@@ -75,7 +118,17 @@ public class MayDeLevel : MonoBehaviour
 
             if (hinhAnh != null)
             {
-                if (i < levelDangChoi)
+                if (i == curLvl) // ĐANG CHỌN / HIỆN TẠI
+                {
+                    hinhAnh.sprite = anhHienTai;
+                    if (oKhoa != null) oKhoa.SetActive(false);
+                    if (chuSo != null)
+                    {
+                        chuSo.color = Color.black;
+                        chuSo.rectTransform.anchoredPosition = new Vector2(chuSo.rectTransform.anchoredPosition.x, yGoc); // Có thể đặt lại y gốc cứng nếu lệch
+                    }
+                }
+                else if (i <= maxLvl) // ĐÃ MỞ KHÓA nhưng không chọn
                 {
                     hinhAnh.sprite = anhDaChoi;
                     if (oKhoa != null) oKhoa.SetActive(false);
@@ -85,30 +138,19 @@ public class MayDeLevel : MonoBehaviour
                         chuSo.rectTransform.anchoredPosition = new Vector2(chuSo.rectTransform.anchoredPosition.x, yGoc);
                     }
                 }
-                else if (i == levelDangChoi)
-                {
-                    hinhAnh.sprite = anhHienTai;
-                    if (oKhoa != null) oKhoa.SetActive(false);
-                    if (chuSo != null)
-                    {
-                        chuSo.color = Color.black;
-                        chuSo.rectTransform.anchoredPosition = new Vector2(chuSo.rectTransform.anchoredPosition.x, yGoc);
-                    }
-                }
-                else
+                else // CHƯA MỞ KHÓA
                 {
                     hinhAnh.sprite = anhChuaChoi;
                     if (oKhoa != null) oKhoa.SetActive(true);
                     if (chuSo != null)
                     {
                         chuSo.color = new Color(1, 1, 1, 0.4f);
-                        chuSo.rectTransform.anchoredPosition = new Vector2(chuSo.rectTransform.anchoredPosition.x, yGoc + doXechCuaChu);
+                        // Khi khóa, đẩy chữ lệch theo biến doXechCuaChu (như bản cũ)
+                        chuSo.rectTransform.anchoredPosition = new Vector2(chuSo.rectTransform.anchoredPosition.x, yGoc + doXechCuaChu); 
                     }
                 }
             }
         }
-
-        FocusToCurrentLevel(true);
     }
 
     void Update()
@@ -132,14 +174,9 @@ public class MayDeLevel : MonoBehaviour
         {
             if (Mathf.Abs(lechY) > nguongHienMuiTen)
             {
-                // Bật mũi tên (Đã xóa dòng code gây lỗi tàng hình)
                 nutQuayVe.SetActive(true);
-
                 if (muiTenIcon != null)
                 {
-                    // Dùng localEulerAngles xoay 180 độ là an toàn nhất
-                    // lechY > 0 (Màn đang chơi ở dưới) -> Chỉ xuống (0 độ)
-                    // lechY < 0 (Màn đang chơi ở trên) -> Chỉ lên (180 độ)
                     muiTenIcon.localEulerAngles = new Vector3(0, 0, lechY > 0 ? 0 : 180);
                 }
             }

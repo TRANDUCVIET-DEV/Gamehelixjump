@@ -7,6 +7,6 @@ public class Splash : MonoBehaviour
     {
         // Bỏ kiểm tra consent vì không dùng quảng cáo
         yield return null;
-        GameManager.LoadGame(new LevelStartData() { GameType = GameType.New });
+        GameManager.LoadGame(new LevelStartData() { GameType = GameType.New, StartScore = 0 });
     }
 }

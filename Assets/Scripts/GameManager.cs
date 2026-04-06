@@ -20,15 +20,33 @@ public class GameManager : Singleton<GameManager>,IInitializable
         }
     }
 
+    public static int TotalScore
+    {
+        get { return PrefManager.GetInt(nameof(TotalScore), 0); }
+        set { PrefManager.SetInt(nameof(TotalScore), value); }
+    }
+
     public static int CurrentLevel
     {
         get
         {
-            return PrefManager.GetInt(nameof(CurrentLevel),1);
+            return PrefManager.GetInt(nameof(CurrentLevel), 1);
         }
         set
         {
-            PrefManager.SetInt(nameof(CurrentLevel),value);
+            PrefManager.SetInt(nameof(CurrentLevel), value);
+        }
+    }
+
+    public static int HighestUnlockedLevel
+    {
+        get
+        {
+            return PrefManager.GetInt(nameof(HighestUnlockedLevel), CurrentLevel);
+        }
+        set
+        {
+            PrefManager.SetInt(nameof(HighestUnlockedLevel), value);
         }
     }
 
@@ -72,6 +90,18 @@ public class GameManager : Singleton<GameManager>,IInitializable
         {
             return;
         }
+
+        // Tự động bù điểm tích lũy: Trung bình màn N kiếm được tầm 55 * N điểm.
+        // Vậy tổng điểm khi đứng ở màn M sẽ là tổng của 55 * 1 + 55 * 2 + ... + 55 * (M-1).
+        // Công thức tính tổng: 55 * (M-1) * M / 2
+        int expectedScore = 55 * (HighestUnlockedLevel - 1) * HighestUnlockedLevel / 2;
+
+        // Nếu điểm bằng 0 (người cũ) HOẶC điểm đang bị dội lên quá ảo (như lúc nãy > 10000)
+        if (TotalScore == 0 || TotalScore > HighestUnlockedLevel * 1000)
+        {
+            TotalScore = expectedScore;
+        }
+
         Application.targetFrameRate = 60;
         Initialized = true;
     }

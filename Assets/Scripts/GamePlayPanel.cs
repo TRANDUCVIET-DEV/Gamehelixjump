@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -52,7 +52,12 @@ public class GamePlayPanel : MonoBehaviour
 
     private void Update()
     {
-        _progressSlider.normalizedValue = LevelManager.Progress;
-        _scoreTxt.text = LevelManager.Instance.Score.ToString();
+        if (LevelManager.Instance == null) return;
+        
+        if (_progressSlider != null)
+            _progressSlider.normalizedValue = LevelManager.Progress;
+            
+        if (_scoreTxt != null)
+            _scoreTxt.text = LevelManager.Instance.Score.ToString();
     }
 }
